@@ -88,6 +88,20 @@ svg {
 .app-shell {
   min-height: 100vh;
 }
+.app-shell:has(.map-home) {
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.map-home .map-workspace {
+  display: flex;
+  height: 100%;
+}
+.map-home .atlas-panel {
+  min-height: 0;
+}
 .appbar {
   height: 64px;
   display: flex;
@@ -147,6 +161,7 @@ svg {
   right: 12px;
 }
 .dataset-select {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -997,7 +1012,7 @@ h2 {
   .planner {
     grid-template-columns: 430px minmax(0, 1fr);
   }
-  .map-workspace {
+  .planner .map-workspace {
     max-height: calc(100vh - 64px);
   }
 }
@@ -1027,6 +1042,11 @@ h2 {
   .legend {
     left: 12px;
     gap: 7px;
+  }
+}
+@media (min-width: 721px) and (max-width: 825px), (max-width: 365px) {
+  .appbar nav button svg {
+    display: none;
   }
 }
 @media (max-width: 720px) {

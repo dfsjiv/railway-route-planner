@@ -16,6 +16,7 @@ import {
   ArrowRight,
   SlidersHorizontal,
   MapPin,
+  Map as MapIcon,
   CornerDownRight,
   Layers3,
 } from 'lucide-react'
@@ -34,6 +35,8 @@ import {
 import RouteMap from './RouteMap'
 import Editor from './Editor'
 import './style.css'
+
+type Page = 'map' | 'plan' | 'manage' | 'source'
 
 type Query = {
   from: string
@@ -147,7 +150,7 @@ export default function App() {
     [loaded, setLoaded] = useState(false),
     [busy, setBusy] = useState(false)
   const [id, setId] = useState(initialId),
-    [page, setPage] = useState<'plan' | 'manage' | 'source'>('plan')
+    [page, setPage] = useState<Page>('map')
   const [publicSnapshot, setPublicSnapshot] = useState(shared)
   const [q, apply] = useState(() => defaults(datasets[initialId], true))
   const [key, choose] = useState(''),
@@ -196,7 +199,7 @@ export default function App() {
     choose('')
     setFocus(null)
   }
-  function navigate(next: 'plan' | 'manage' | 'source') {
+  function navigate(next: Page) {
     if (next === 'manage' && publicSnapshot) {
       switchData(id)
       setNotice('Opened the network saved on this device.')
@@ -253,6 +256,7 @@ export default function App() {
   const compare = options.find((o) => o.key !== choice?.key)
   const edited = JSON.stringify(net) !== JSON.stringify(datasets[id])
   const tabs = [
+    { id: 'map', label: 'Map', icon: MapIcon },
     { id: 'plan', label: 'Planner', icon: RouteIcon },
     { id: 'manage', label: 'Network', icon: NetworkIcon },
     { id: 'source', label: 'Sources', icon: BookOpen },
@@ -264,11 +268,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="appbar">
-        <a
-          className="identity"
-          href="#planner"
-          onClick={() => navigate('plan')}
-        >
+        <a className="identity" href="#map" onClick={() => navigate('map')}>
           <span className="identity-icon">
             <TrainFront size={22} />
           </span>
@@ -302,176 +302,181 @@ export default function App() {
           </select>
         </label>
       </header>
-      {page === 'plan' ? (
-        <main className="planner" id="planner">
-          <aside className="planner-side">
-            <div className="query-box">
-              <div className="area-heading">
-                <h1>Plan a route</h1>
-                <button
-                  className="icon-button"
-                  title="Copy route link"
-                  aria-label="Copy route link"
-                  onClick={() => void share()}
-                >
-                  <Share2 size={17} />
-                </button>
-              </div>
-              <div className="access-switch">
-                {(
-                  [
-                    { id: 'cargo', label: 'Freight', icon: Box },
-                    { id: 'passenger', label: 'Passenger', icon: UserRound },
-                  ] as const
-                ).map((t) => (
+      {page === 'map' || page === 'plan' ? (
+        <main
+          className={page === 'map' ? 'map-home' : 'planner'}
+          id={page === 'map' ? 'map' : 'planner'}
+        >
+          {page === 'plan' && (
+            <aside className="planner-side">
+              <div className="query-box">
+                <div className="area-heading">
+                  <h1>Plan a route</h1>
                   <button
-                    key={t.id}
-                    aria-pressed={q.traffic === t.id}
-                    onClick={() => setField('traffic', t.id)}
+                    className="icon-button"
+                    title="Copy route link"
+                    aria-label="Copy route link"
+                    onClick={() => void share()}
                   >
-                    <t.icon size={15} />
-                    {t.label}
+                    <Share2 size={17} />
                   </button>
-                ))}
-              </div>
-              <div className="location-inputs">
-                {(['from', 'to'] as const).map((k, i) => (
-                  <label key={k}>
-                    <i className={'station-dot ' + (i ? 'dest' : '')} />
-                    <span>
-                      <small>{i ? 'Destination' : 'Origin'}</small>
-                      <select
-                        aria-label={i ? 'Destination' : 'Origin'}
-                        value={q[k]}
-                        onChange={(e) => setField(k, e.target.value)}
-                      >
-                        {net.stations.map((st) => (
-                          <option key={st.id} value={st.id}>
-                            {st.name}
-                          </option>
-                        ))}
-                      </select>
-                    </span>
-                  </label>
-                ))}
-                <button
-                  aria-label="Swap endpoints"
-                  title="Swap endpoints"
-                  className="swap-button"
-                  onClick={() => calculate({ ...q, from: q.to, to: q.from })}
-                >
-                  <ArrowUpDown size={15} />
-                </button>
-              </div>
-              <div className="field-heading">Transport modes</div>
-              <div className="mode-picks">
-                {transport.map((t) => (
-                  <button
-                    key={t.id}
-                    aria-pressed={q.allowed.includes(t.id)}
-                    onClick={() =>
-                      setField(
-                        'allowed',
-                        q.allowed.includes(t.id)
-                          ? q.allowed.filter((m) => m !== t.id)
-                          : [...q.allowed, t.id],
-                      )
-                    }
-                  >
-                    <t.icon size={15} />
-                    {modeNames[t.id]}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <section className="choices">
-              <div className="area-heading small">
-                <h2>
-                  Route options <span>{options.length}</span>
-                </h2>
-                <label className="sort">
-                  <SlidersHorizontal size={13} />
-                  <select
-                    aria-label="Route priority"
-                    value={q.objective}
-                    onChange={(e) =>
-                      setField('objective', e.target.value as Objective)
-                    }
-                  >
-                    <option value="km">Distance</option>
-                    <option
-                      value="minutes"
-                      disabled={net.lines.every((l) =>
-                        l.minutes.every((m) => m === null),
-                      )}
-                    >
-                      Travel time
-                    </option>
-                  </select>
-                </label>
-              </div>
-              {options.length ? (
-                options.map((o, index) => (
-                  <button
-                    className="option-card"
-                    aria-pressed={o.key === choice.key}
-                    key={o.key}
-                    onClick={() => pickRoute(o.key)}
-                  >
-                    <span className="option-top">
-                      <b>{o.title}</b>
-                      {index === 0 && (
-                        <span className="best">
-                          {q.objective === 'km' ? 'Shortest' : 'Fastest'}
-                        </span>
-                      )}
-                      <i>{o.key === choice.key && <Check size={11} />}</i>
-                    </span>
-                    <span className="route-values">
-                      <strong>
-                        {fmt(o.route.km)} <small>km</small>
-                      </strong>
-                      <span>{duration(o.route.minutes)}</span>
-                    </span>
-                    <span className="ribbon">
-                      {o.route.legs.map((l, i) => (
-                        <i
-                          key={i}
-                          className={l.mode}
-                          style={{ flexGrow: Math.max(5, l.minutes ?? l.km) }}
-                          title={modeNames[l.mode]}
-                        />
-                      ))}
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <p className="empty">
-                  {q.allowed.length
-                    ? 'No route meets these conditions. Check access or try a different mode.'
-                    : 'Select a transport mode to find routes.'}
-                </p>
-              )}
-              {route && compare && (
-                <div className="comparison">
-                  <CornerDownRight size={15} />
-                  <span>
-                    <strong>{difference(route, compare.route)}</strong>
-                    <small>Compared with {compare.title.toLowerCase()}</small>
-                  </span>
                 </div>
-              )}
-            </section>
-            <div className="side-meta">
-              <span className="live-dot" />
-              {edited
-                ? 'Personal snapshot'
-                : id === 'trunk'
-                  ? 'Published endpoint data'
-                  : 'Simulation dataset'}
-              <span>{net.stations.length} stations</span>
-            </div>
-          </aside>
+                <div className="access-switch">
+                  {(
+                    [
+                      { id: 'cargo', label: 'Freight', icon: Box },
+                      { id: 'passenger', label: 'Passenger', icon: UserRound },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      aria-pressed={q.traffic === t.id}
+                      onClick={() => setField('traffic', t.id)}
+                    >
+                      <t.icon size={15} />
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="location-inputs">
+                  {(['from', 'to'] as const).map((k, i) => (
+                    <label key={k}>
+                      <i className={'station-dot ' + (i ? 'dest' : '')} />
+                      <span>
+                        <small>{i ? 'Destination' : 'Origin'}</small>
+                        <select
+                          aria-label={i ? 'Destination' : 'Origin'}
+                          value={q[k]}
+                          onChange={(e) => setField(k, e.target.value)}
+                        >
+                          {net.stations.map((st) => (
+                            <option key={st.id} value={st.id}>
+                              {st.name}
+                            </option>
+                          ))}
+                        </select>
+                      </span>
+                    </label>
+                  ))}
+                  <button
+                    aria-label="Swap endpoints"
+                    title="Swap endpoints"
+                    className="swap-button"
+                    onClick={() => calculate({ ...q, from: q.to, to: q.from })}
+                  >
+                    <ArrowUpDown size={15} />
+                  </button>
+                </div>
+                <div className="field-heading">Transport modes</div>
+                <div className="mode-picks">
+                  {transport.map((t) => (
+                    <button
+                      key={t.id}
+                      aria-pressed={q.allowed.includes(t.id)}
+                      onClick={() =>
+                        setField(
+                          'allowed',
+                          q.allowed.includes(t.id)
+                            ? q.allowed.filter((m) => m !== t.id)
+                            : [...q.allowed, t.id],
+                        )
+                      }
+                    >
+                      <t.icon size={15} />
+                      {modeNames[t.id]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <section className="choices">
+                <div className="area-heading small">
+                  <h2>
+                    Route options <span>{options.length}</span>
+                  </h2>
+                  <label className="sort">
+                    <SlidersHorizontal size={13} />
+                    <select
+                      aria-label="Route priority"
+                      value={q.objective}
+                      onChange={(e) =>
+                        setField('objective', e.target.value as Objective)
+                      }
+                    >
+                      <option value="km">Distance</option>
+                      <option
+                        value="minutes"
+                        disabled={net.lines.every((l) =>
+                          l.minutes.every((m) => m === null),
+                        )}
+                      >
+                        Travel time
+                      </option>
+                    </select>
+                  </label>
+                </div>
+                {options.length ? (
+                  options.map((o, index) => (
+                    <button
+                      className="option-card"
+                      aria-pressed={o.key === choice.key}
+                      key={o.key}
+                      onClick={() => pickRoute(o.key)}
+                    >
+                      <span className="option-top">
+                        <b>{o.title}</b>
+                        {index === 0 && (
+                          <span className="best">
+                            {q.objective === 'km' ? 'Shortest' : 'Fastest'}
+                          </span>
+                        )}
+                        <i>{o.key === choice.key && <Check size={11} />}</i>
+                      </span>
+                      <span className="route-values">
+                        <strong>
+                          {fmt(o.route.km)} <small>km</small>
+                        </strong>
+                        <span>{duration(o.route.minutes)}</span>
+                      </span>
+                      <span className="ribbon">
+                        {o.route.legs.map((l, i) => (
+                          <i
+                            key={i}
+                            className={l.mode}
+                            style={{ flexGrow: Math.max(5, l.minutes ?? l.km) }}
+                            title={modeNames[l.mode]}
+                          />
+                        ))}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="empty">
+                    {q.allowed.length
+                      ? 'No route meets these conditions. Check access or try a different mode.'
+                      : 'Select a transport mode to find routes.'}
+                  </p>
+                )}
+                {route && compare && (
+                  <div className="comparison">
+                    <CornerDownRight size={15} />
+                    <span>
+                      <strong>{difference(route, compare.route)}</strong>
+                      <small>Compared with {compare.title.toLowerCase()}</small>
+                    </span>
+                  </div>
+                )}
+              </section>
+              <div className="side-meta">
+                <span className="live-dot" />
+                {edited
+                  ? 'Personal snapshot'
+                  : id === 'trunk'
+                    ? 'Published endpoint data'
+                    : 'Simulation dataset'}
+                <span>{net.stations.length} stations</span>
+              </div>
+            </aside>
+          )}
           <div className="map-workspace">
             <RouteMap
               key={id}
@@ -485,7 +490,7 @@ export default function App() {
               onRoute={pickRoute}
               onEndpoint={(k, v) => calculate({ ...q, [k]: v })}
             />
-            {route && (
+            {page === 'plan' && route && (
               <section className="itinerary">
                 <div className="itinerary-title">
                   <div>
