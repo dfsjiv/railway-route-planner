@@ -1,0 +1,51 @@
+{
+  "id": "trunk",
+  "name": "Beijing–Shanghai Network",
+  "revision": "1",
+  "stations": [
+    {
+      "id": "TJ",
+      "name": "Tianjin",
+      "x": 240,
+      "y": 285,
+      "lng": 117.216,
+      "lat": 39.136
+    },
+    {
+      "id": "BJ",
+      "name": "Beijing South",
+      "x": 460,
+      "y": 145,
+      "lng": 116.379,
+      "lat": 39.865
+    },
+    {
+      "id": "SH",
+      "name": "Shanghai Hongqiao",
+      "x": 820,
+      "y": 375,
+      "lng": 121.327,
+      "lat": 31.197
+    }
+  ],
+  "lines": [
+    {
+      "id": "JJ",
+      "name": "Beijing–Tianjin Intercity",
+      "mode": "rail",
+      "permit": "10",
+      "stops": ["BJ", "TJ"],
+      "km": [120],
+      "minutes": [null]
+    },
+    {
+      "id": "JH",
+      "name": "Beijing–Shanghai High-Speed Rail",
+      "mode": "rail",
+      "permit": "10",
+      "stops": ["BJ", "SH"],
+      "km": [1318],
+      "minutes": [null]
+    }
+  ]
+}

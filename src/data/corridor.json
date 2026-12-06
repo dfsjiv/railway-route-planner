@@ -1,0 +1,129 @@
+{
+  "id": "corridor",
+  "name": "Riverport Corridor",
+  "revision": "1",
+  "stations": [
+    {
+      "id": "S",
+      "name": "Westhaven Terminal",
+      "x": 130,
+      "y": 298
+    },
+    {
+      "id": "A",
+      "name": "Riverside Junction",
+      "x": 365,
+      "y": 183
+    },
+    {
+      "id": "T",
+      "name": "Eastport Terminal",
+      "x": 854,
+      "y": 250
+    },
+    {
+      "id": "P",
+      "name": "Riverside Yard",
+      "x": 422,
+      "y": 289
+    },
+    {
+      "id": "Q",
+      "name": "Eastport Exchange",
+      "x": 730,
+      "y": 316
+    },
+    {
+      "id": "W",
+      "name": "West Quay",
+      "x": 214,
+      "y": 408
+    },
+    {
+      "id": "H",
+      "name": "East Bay Dock",
+      "x": 637,
+      "y": 423
+    },
+    {
+      "id": "N",
+      "name": "North Ridge",
+      "x": 590,
+      "y": 99
+    }
+  ],
+  "lines": [
+    {
+      "id": "R1",
+      "name": "Riverside Mainline",
+      "mode": "rail",
+      "permit": "11",
+      "stops": ["S", "A", "T"],
+      "km": [60, 60],
+      "minutes": [50, 60]
+    },
+    {
+      "id": "R2",
+      "name": "North Ridge Branch",
+      "mode": "rail",
+      "permit": "10",
+      "stops": ["A", "N", "T"],
+      "km": [21, 30],
+      "minutes": [25, 26]
+    },
+    {
+      "id": "T1",
+      "name": "Riverside Interchange",
+      "mode": "transfer",
+      "permit": "01",
+      "stops": ["A", "P"],
+      "km": [1],
+      "minutes": [20]
+    },
+    {
+      "id": "G1",
+      "name": "Port Road",
+      "mode": "road",
+      "permit": "11",
+      "stops": ["P", "Q"],
+      "km": [40],
+      "minutes": [40]
+    },
+    {
+      "id": "T2",
+      "name": "Eastport Connector",
+      "mode": "transfer",
+      "permit": "01",
+      "stops": ["Q", "T"],
+      "km": [1],
+      "minutes": [10]
+    },
+    {
+      "id": "T3",
+      "name": "West Quay Access",
+      "mode": "transfer",
+      "permit": "01",
+      "stops": ["S", "W"],
+      "km": [12],
+      "minutes": [35]
+    },
+    {
+      "id": "W1",
+      "name": "River Bay Channel",
+      "mode": "water",
+      "permit": "01",
+      "stops": ["W", "H"],
+      "km": [95],
+      "minutes": [220]
+    },
+    {
+      "id": "T4",
+      "name": "East Bay Access",
+      "mode": "transfer",
+      "permit": "01",
+      "stops": ["H", "T"],
+      "km": [26],
+      "minutes": [45]
+    }
+  ]
+}
