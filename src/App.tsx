@@ -52,7 +52,7 @@ const transport = [
 ] as const
 const qs = new URLSearchParams(location.search)
 const shared = qs.has('v')
-const initialId = qs.get('data') === 'trunk' ? 'trunk' : 'corridor'
+const initialId = qs.get('data') === 'corridor' ? 'corridor' : 'trunk'
 function defaults(n: Network, read = false): Query {
   const start =
     n.stations.find((s) => s.id === (n.id === 'trunk' ? 'TJ' : 'S'))?.id ??
@@ -480,6 +480,7 @@ export default function App() {
           <div className="map-workspace">
             <RouteMap
               key={id}
+              overview={page === 'map'}
               net={net}
               route={route}
               from={q.from}

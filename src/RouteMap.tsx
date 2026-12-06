@@ -21,6 +21,7 @@ import {
 const GeoMap = lazy(() => import('./GeoMap'))
 type Option = { key: string; route: Route; title: string }
 type Props = {
+  overview: boolean
   net: Network
   route: Route | null
   from: string
@@ -203,6 +204,7 @@ function labelPoint(
   }
 }
 export default function RouteMap({
+  overview,
   net,
   route,
   from,
@@ -216,60 +218,73 @@ export default function RouteMap({
   const [zoom, setZoom] = useState(1),
     [pan, setPan] = useState({ x: 0, y: 0 }),
     [picked, setPicked] = useState<string | null>(null),
-    [geo, setGeo] = useState(false)
+    [geographic, setGeo] = useState(net.id === 'trunk')
   const svg = useRef<SVGSVGElement>(null),
     drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
   const nodes = new Map(net.stations.map((s) => [s.id, s])),
     station = picked ? nodes.get(picked) : null,
     legs = route?.legs ?? [],
     focused = focus === null ? undefined : legs[focus]
-  const hasGeo = net.stations.every(
-    (s) => s.lat !== undefined && s.lng !== undefined,
-  )
-  const features = net.lines
-    .flatMap((line) =>
-      line.stops.slice(1).map((b, i) => {
-        const a = line.stops[i],
-          selected = legs.some((l) => same(l, line.id, a, b))
-        const alternate = options.find(
-          (o) =>
-            o.key !== selectedKey &&
-            o.route.legs.some((l) => same(l, line.id, a, b)),
+  const hasGeo =
+    net.id === 'trunk' ||
+    net.stations.every((s) => s.lat !== undefined && s.lng !== undefined)
+  const geo = geographic && hasGeo
+  const features = geo
+    ? []
+    : net.lines
+        .flatMap((line) =>
+          line.stops.slice(1).map((b, i) => {
+            const a = line.stops[i],
+              selected = legs.some((l) => same(l, line.id, a, b))
+            const alternate = options.find(
+              (o) =>
+                o.key !== selectedKey &&
+                o.route.legs.some((l) => same(l, line.id, a, b)),
+            )
+            return {
+              line,
+              a,
+              b,
+              selected,
+              alternate,
+              d: align(nodes.get(a)!, nodes.get(b)!),
+              focused: focused && same(focused, line.id, a, b),
+            }
+          }),
         )
-        return {
-          line,
-          a,
-          b,
-          selected,
-          alternate,
-          d: align(nodes.get(a)!, nodes.get(b)!),
-          focused: focused && same(focused, line.id, a, b),
-        }
-      }),
-    )
-    .sort((a, b) => Number(a.selected) - Number(b.selected))
+        .sort((a, b) => Number(a.selected) - Number(b.selected))
   return (
     <section className="atlas-panel" aria-label="Interactive network map">
-      <div className="map-caption">
-        <span className="map-head-icon">
-          <Layers size={17} />
-        </span>
-        <div>
-          <small>Network map</small>
-          <h2>{net.name}</h2>
+      {!geo && (
+        <div className="map-caption">
+          <span className="map-head-icon">
+            <Layers size={17} />
+          </span>
+          <div>
+            <small>Network map</small>
+            <h2>{net.name}</h2>
+          </div>
         </div>
-      </div>
+      )}
       {hasGeo && (
         <button className="map-toggle" onClick={() => setGeo(!geo)}>
           <MapIcon size={14} />
           {geo ? 'Schematic' : 'Geographic view'}
         </button>
       )}
-      {geo && hasGeo ? (
+      {geo ? (
         <Suspense
           fallback={<p className="map-loading">Loading geographic view…</p>}
         >
-          <GeoMap net={net} route={route} focus={focus} onPick={setPicked} />
+          <GeoMap
+            net={net}
+            route={route}
+            from={from}
+            to={to}
+            overview={overview}
+            focus={focus}
+            onPick={setPicked}
+          />
         </Suspense>
       ) : (
         <>
@@ -496,11 +511,7 @@ export default function RouteMap({
           ))}
         </div>
       )}
-      <div className="map-note">
-        {geo
-          ? 'Approximate station coordinates'
-          : 'Network schematic · not to scale'}
-      </div>
+      {!geo && <div className="map-note">Network schematic · not to scale</div>}
       {station && (
         <div className="station-popup">
           <header>

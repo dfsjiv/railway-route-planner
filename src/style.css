@@ -779,11 +779,117 @@ h2 {
   padding: 6px;
   font-size: 12px;
 }
-.geo-point {
-  background: #1e4153;
-  color: #fff;
-  font-size: 12px;
-  padding: 5px;
+.atlas-panel:has(.geo-canvas) {
+  container-type: inline-size;
+  background: #dce5e2;
+}
+.atlas-panel .geo-canvas {
+  position: absolute;
+  font-family: inherit;
+}
+.geo-canvas .geo-point {
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #066a73;
+  background: white;
+  box-shadow: 0 0 0 2px white;
+}
+.geo-point span {
+  position: absolute;
+  left: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  background: white;
+  color: #162b38;
+  box-shadow: 0 1px 5px #1d384344;
+}
+.geo-point.northwest span {
+  left: auto;
+  right: 11px;
+  bottom: 11px;
+}
+.geo-point.southeast span {
+  top: 7px;
+}
+.geo-point span[data-end] {
+  color: white;
+  background: #113647;
+}
+.geo-point span[data-end]::before {
+  content: attr(data-end);
+  text-align: center;
+  background: #b5f1e9;
+  color: #113647;
+  border-radius: 50%;
+  width: 17px;
+  line-height: 17px;
+  font-size: 11px;
+}
+.geo-point:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+.geo-point:is(:hover, :focus-visible) span {
+  background: #076873;
+  color: white;
+}
+.geo-credit,
+.geo-error {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 11px;
+  color: #374951;
+  padding: 3px 7px;
+  background: #fffe;
+}
+.geo-credit a {
+  color: inherit;
+}
+.geo-error {
+  top: 64px;
+  bottom: auto;
+}
+.geo-canvas ~ .map-tools {
+  bottom: 55px;
+}
+.atlas-panel:has(.geo-canvas) .map-toggle,
+.geo-canvas ~ .map-tools {
+  border: 1px solid #b9c6c9;
+  box-shadow: 0 1px 6px #20384029;
+  background: white;
+  color: #183344;
+}
+.geo-canvas ~ .map-tools button {
+  background: white;
+  color: #183344;
+  width: 36px;
+  height: 36px;
+  border-color: #dfebed;
+}
+.geo-canvas ~ .map-tools button:hover {
+  background: #eef5f7;
+}
+@container (max-width: 760px) {
+  .geo-point.southeast span {
+    left: 50%;
+    transform: translateX(-50%);
+    top: 14px;
+  }
+  .geo-point span {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .geo-canvas .maplibregl-ctrl-bottom-left {
+    bottom: 34px;
+  }
 }
 .map-loading {
   padding: 90px 25px;
