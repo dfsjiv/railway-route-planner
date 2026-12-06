@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
 import type { StyleSpecification } from 'maplibre-gl'
 import boundaries from './data/china.geojson?url'
-import relief from './data/relief.webp'
+import mask from './data/outside.geojson?url'
+import roads from './data/expressways.geojson?url'
+import rails from './data/railways.geojson?url'
 
 // Province seat coordinates from DataV. Earlier labels get collision priority.
 const cities: [string, number, number][] = [
@@ -37,76 +39,62 @@ const cities: [string, number, number][] = [
   ['Jinan', 117, 36.68],
   ['Shijiazhuang', 114.5, 38.05],
 ]
-const regions: [string, number, number][] = [
-  ['CHINA', 96, 36.4],
-  ['MONGOLIA', 103, 46.9],
-  ['RUSSIA', 114, 54.6],
-  ['INDIA', 79.3, 23.9],
-  ['KAZAKHSTAN', 69, 47.8],
-  ['JAPAN', 138.6, 36.3],
-  ['PAKISTAN', 68, 29],
-  ['MYANMAR', 95.8, 21],
-  ['PHILIPPINES', 122.9, 13.1],
-  ['THAILAND', 101, 15.9],
-  ['VIETNAM', 107.8, 16.2],
-]
-
 export const chinaStyle: StyleSpecification = {
   version: 8,
   sources: {
-    terrain: {
-      type: 'image',
-      url: relief,
-      coordinates: [
-        [-5, 79],
-        [180, 79],
-        [180, -46],
-        [-5, -46],
-      ],
-    },
+    outside: { type:'geojson', data:mask, tolerance:0 },
     borders: { type: 'geojson', data: boundaries },
+    roads: { type: 'geojson', data: roads },
+    rails: { type: 'geojson', data: rails },
     places: {
       type: 'geojson',
       data: {
         type: 'FeatureCollection',
-        features: [...regions, ...cities].map(([name, x, y], priority) => ({
+        features: cities.map(([name, x, y], priority) => ({
           type: 'Feature',
-          properties: { name, priority, city: priority >= regions.length },
+          properties: { name, priority },
           geometry: { type: 'Point', coordinates: [x, y] },
         })),
       },
     },
   },
   layers: [
+    {id:'base',type:'background',paint:{'background-color':'#f7f6f1'}},
     {
-      id: 'base',
-      type: 'background',
-      paint: { 'background-color': '#bdd9df' },
+      id:'roads',type:'line',source:'roads',
+      paint:{
+        'line-color':'#d5994e',
+        'line-width':['interpolate',['linear'],['zoom'],2,0.28,5,0.85,9,2],
+        'line-opacity':0.7,
+      },
     },
-    { id: 'terrain', type: 'raster', source: 'terrain' },
+    {
+      id:'rails',type:'line',source:'rails',
+      paint:{
+        'line-color':'#536d83',
+        'line-width':['interpolate',['linear'],['zoom'],2,0.5,5,1.1,9,2],
+      },
+    },
+    {id:'outside',type:'fill',source:'outside',
+      paint:{'fill-color':'#e6edf0', 'fill-antialias':false}},
     {
       id: 'borders',
       type: 'line',
       source: 'borders',
       paint: {
-        'line-color': ['case', ['get', 'outer'], '#718480', '#969781'],
-        'line-width': ['case', ['get', 'outer'], 1.2, 0.75],
-        'line-opacity': 0.87,
+        'line-color': ['case', ['get', 'outer'], '#879aa8', '#aaa8ac'],
+        'line-width': ['case', ['get', 'outer'], 1.1, 0.65],
       },
     },
     {
       id: 'cities',
       type: 'symbol',
       source: 'places',
-      minzoom: 2.5,
-      filter: [
-        'all',
-        ['==', ['get', 'city'], true],
-        ['any', ['>=', ['zoom'], 5], ['!=', ['get', 'name'], 'Hohhot']],
-      ],
+      maxzoom: 9,
+      filter: ['any', ['>=', ['zoom'], 5], ['!=', ['get', 'name'], 'Hohhot']],
       layout: {
         'text-field': ['concat', ['get', 'name'], '  •'],
-        'text-font': ['Arial'],
+        'text-font': ['Arial Bold'],
         'text-size': 12,
         'text-anchor': 'right',
         'text-offset': [0.17, 0],
@@ -114,35 +102,11 @@ export const chinaStyle: StyleSpecification = {
         'symbol-sort-key': ['get', 'priority'],
       },
       paint: {
-        'text-color': '#485655',
-        'text-halo-color': '#fffff1',
-        'text-halo-width': 1.4,
-      },
-    },
-    {
-      id: 'regions',
-      type: 'symbol',
-      source: 'places',
-      maxzoom: 5.7,
-      filter: ['==', ['get', 'city'], false],
-      layout: {
-        'text-field': ['get', 'name'],
-        'text-font': ['Arial Bold'],
-        'text-size': ['case', ['==', ['get', 'name'], 'CHINA'], 18, 12],
-        'text-letter-spacing': 0.22,
-        'text-padding': 10,
-        'symbol-sort-key': ['get', 'priority'],
-      },
-      paint: {
-        'text-color': [
-          'case',
-          ['==', ['get', 'name'], 'CHINA'],
-          '#485546',
-          '#738080',
-        ],
-        'text-halo-color': 'rgba(255,255,255,0.65)',
-        'text-halo-width': 1.5,
+        'text-color': '#354450',
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 1.8,
       },
     },
   ],
 }
+

@@ -853,6 +853,74 @@ h2 {
 .geo-credit a {
   color: inherit;
 }
+.geo-credit span {
+  display: inline-block;
+}
+.geo-layers, .street-status, .islands {
+  position: absolute;
+  background: white;
+  color: #233747;
+  border: 1px solid #c2cdd3;
+  border-radius: 6px;
+  box-shadow: 0 1px 6px #2038401c;
+}
+.geo-layers {
+  display: flex;
+  top: 19px;
+  left: 16px;
+}
+.geo-layers button {
+  font-size: 12px;
+  border: 0;
+  background: transparent;
+}
+.geo-layers button:hover {
+  background: #edf3f5;
+}
+.geo-layers i {
+  width: 18px;
+  border-top: 3px solid #d5994e;
+}
+.geo-layers .rails {
+  border-color: #536d83;
+}
+.geo-layers .links {
+  border-top: 3px dashed #087e86;
+}
+.geo-layers [aria-pressed=false] {
+  color: #687581;
+  text-decoration: line-through;
+}
+.geo-layers [aria-pressed=false] i {
+  border-color: #a9b0b4;
+}
+.street-status {
+  top: 58px;
+  left: 16px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.street-status button {
+  font-size: inherit;
+  padding: 4px 6px;
+  margin-left: 5px;
+}
+.islands {
+  margin: 0;
+  bottom: 50px;
+  left: 16px;
+  width: 132px;
+  font-size: 11px;
+  text-align: center;
+  overflow: hidden;
+}
+.islands img {
+  width: 100%;
+  display: block;
+}
+.islands figcaption {
+  padding: 4px 0;
+}
 .geo-error {
   top: 64px;
   bottom: auto;
@@ -878,6 +946,27 @@ h2 {
   background: #eef5f7;
 }
 @container (max-width: 760px) {
+  .islands {
+    left: 9px;
+    bottom: 76px;
+    width: 85px;
+    font-size: 10px;
+  }
+  .geo-layers {
+    left: 8px;
+  }
+  .geo-layers button {
+    font-size: 11px;
+    gap: 4px;
+    padding: 9px 6px;
+  }
+  .geo-layers i {
+    width: 14px;
+  }
+  .geo-credit {
+    text-align: right;
+    font-size: 10px;
+  }
   .geo-point.southeast span {
     left: 50%;
     transform: translateX(-50%);
